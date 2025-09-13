@@ -1,0 +1,25 @@
+// Repository Structure
+digraph {
+	rankdir=TB size=8
+	sample_repo [color=black shape=folder]
+	"math_utils.py" [color=blue shape=tab]
+	sample_repo -> "math_utils.py"
+	add [label="function add" color=lightblue shape=ellipse style=filled]
+	"math_utils.py" -> add
+	subtract [label="function subtract" color=lightblue shape=ellipse style=filled]
+	"math_utils.py" -> subtract
+	"sample.py" [color=blue shape=tab]
+	sample_repo -> "sample.py"
+	add [label="function add" color=lightblue shape=ellipse style=filled]
+	"sample.py" -> add
+	sum3 [label="function sum3" color=lightblue shape=ellipse style=filled]
+	"sample.py" -> sum3
+	Math [label="class Math" color=lightgreen shape=box style=filled]
+	"sample.py" -> Math
+	"Math.mul" [label="function Math.mul" color=lightblue shape=ellipse style=filled]
+	"sample.py" -> "Math.mul"
+	"Math.square" [label="function Math.square" color=lightblue shape=ellipse style=filled]
+	"sample.py" -> "Math.square"
+	sum3 -> add [label=calls color=red style=dashed]
+	sum3 -> add [label=calls color=red style=dashed]
+}

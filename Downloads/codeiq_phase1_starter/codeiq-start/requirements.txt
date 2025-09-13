@@ -1,0 +1,5 @@
+# Minimal libs for later phases (not required to run parsing itself)
+networkx>=3.2
+pyvis>=0.3.2
+fastapi>=0.111
+uvicorn>=0.30
