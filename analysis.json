@@ -1,0 +1,15 @@
+{
+  "analysis": {
+    "repo_root": "C:\\Users\\shruti\\Downloads\\codeiq_phase1_starter\\codeiq-start\\sample_repo",
+    "components": [
+      {
+        "fqname": "math_utils:addition",
+        "kind": "function",
+        "filepath": "C:\\Users\\shruti\\Downloads\\codeiq_phase1_starter\\codeiq-start\\sample_repo\\math_utils.py",
+        "lineno": 1,
+        "signature": "addition(x, y)",
+        "docstring": null,
+        "parents": [
+          "math_utils"
+        ],
+        "calls": 
