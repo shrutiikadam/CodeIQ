@@ -1,0 +1,174 @@
+{
+  "analysis": {
+    "repo_root": "C:\\Users\\durva\\Downloads\\CodeIQ-main\\CodeIQ-main\\sample_repo",
+    "components": [
+      {
+        "fqname": "math_utils:addition",
+        "kind": "function",
+        "filepath": "C:\\Users\\durva\\Downloads\\CodeIQ-main\\CodeIQ-main\\sample_repo\\math_utils.py",
+        "lineno": 1,
+        "signature": "addition(x, y)",
+        "docstring": null,
+        "parents": [
+          "math_utils"
+        ],
+        "calls": []
+      },
+      {
+        "fqname": "math_utils:subtract",
+        "kind": "function",
+        "filepath": "C:\\Users\\durva\\Downloads\\CodeIQ-main\\CodeIQ-main\\sample_repo\\math_utils.py",
+        "lineno": 4,
+        "signature": "subtract(x, y)",
+        "docstring": null,
+        "parents": [
+          "math_utils"
+        ],
+        "calls": []
+      },
+      {
+        "fqname": "sample:add",
+        "kind": "function",
+        "filepath": "C:\\Users\\durva\\Downloads\\CodeIQ-main\\CodeIQ-main\\sample_repo\\sample.py",
+        "lineno": 1,
+        "signature": "add(a, b)",
+        "docstring": "Add two numbers.",
+        "parents": [
+          "sample"
+        ],
+        "calls": []
+      },
+      {
+        "fqname": "sample:sum3",
+        "kind": "function",
+        "filepath": "C:\\Users\\durva\\Downloads\\CodeIQ-main\\CodeIQ-main\\sample_repo\\sample.py",
+        "lineno": 5,
+        "signature": "sum3(a, b, c)",
+        "docstring": null,
+        "parents": [
+          "sample"
+        ],
+        "calls": [
+          "sample:add"
+        ]
+      },
+      {
+        "fqname": "sample:Math",
+        "kind": "class",
+        "filepath": "C:\\Users\\durva\\Downloads\\CodeIQ-main\\CodeIQ-main\\sample_repo\\sample.py",
+        "lineno": 8,
+        "signature": "class Math",
+        "docstring": null,
+        "parents": [
+          "sample"
+        ],
+        "calls": []
+      },
+      {
+        "fqname": "sample:Math.mul",
+        "kind": "method",
+        "filepath": "C:\\Users\\durva\\Downloads\\CodeIQ-main\\CodeIQ-main\\sample_repo\\sample.py",
+        "lineno": 9,
+        "signature": "mul(x, y)",
+        "docstring": null,
+        "parents": [
+          "sample",
+          "sample:Math"
+        ],
+        "calls": []
+      },
+      {
+        "fqname": "sample:Math.square",
+        "kind": "method",
+        "filepath": "C:\\Users\\durva\\Downloads\\CodeIQ-main\\CodeIQ-main\\sample_repo\\sample.py",
+        "lineno": 11,
+        "signature": "square(z)",
+        "docstring": null,
+        "parents": [
+          "sample",
+          "sample:Math"
+        ],
+        "calls": [
+          "sample:Math.mul"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "sample:sum3",
+        "sample:add"
+      ],
+      [
+        "sample:Math.square",
+        "sample:Math.mul"
+      ]
+    ],
+    "order": [
+      "math_utils:addition",
+      "math_utils:subtract",
+      "sample:sum3",
+      "sample:Math",
+      "sample:Math.square",
+      "sample:add",
+      "sample:Math.mul"
+    ]
+  },
+  "docs": {
+    "math_utils:addition": {
+      "component": "math_utils:addition",
+      "doc": "math_utils:addition \u2014 auto-generated documentation.\n\nArgs:\n    ...\nReturns:\n    ...\nRaises:\n    ...\nExamples:\n    # example coming soon\n\nRole: developer. Focus on logic and deps",
+      "verification": {
+        "ok": true,
+        "missing": []
+      }
+    },
+    "math_utils:subtract": {
+      "component": "math_utils:subtract",
+      "doc": "math_utils:subtract \u2014 auto-generated documentation.\n\nArgs:\n    ...\nReturns:\n    ...\nRaises:\n    ...\nExamples:\n    # example coming soon\n\nRole: developer. Focus on logic and deps",
+      "verification": {
+        "ok": true,
+        "missing": []
+      }
+    },
+    "sample:add": {
+      "component": "sample:add",
+      "doc": "sample:add \u2014 auto-generated documentation.\n\nArgs:\n    ...\nReturns:\n    ...\nRaises:\n    ...\nExamples:\n    # example coming soon\n\nRole: developer. Focus on logic and deps",
+      "verification": {
+        "ok": true,
+        "missing": []
+      }
+    },
+    "sample:sum3": {
+      "component": "sample:sum3",
+      "doc": "sample:sum3 \u2014 auto-generated documentation.\n\nArgs:\n    ...\nReturns:\n    ...\nRaises:\n    ...\nExamples:\n    # example coming soon\n\nRole: developer. Focus on logic and deps",
+      "verification": {
+        "ok": true,
+        "missing": []
+      }
+    },
+    "sample:Math": {
+      "component": "sample:Math",
+      "doc": "sample:Math \u2014 auto-generated documentation.\n\nArgs:\n    ...\nReturns:\n    ...\nRaises:\n    ...\nExamples:\n    # example coming soon\n\nRole: developer. Focus on logic and deps",
+      "verification": {
+        "ok": true,
+        "missing": []
+      }
+    },
+    "sample:Math.mul": {
+      "component": "sample:Math.mul",
+      "doc": "sample:Math.mul \u2014 auto-generated documentation.\n\nArgs:\n    ...\nReturns:\n    ...\nRaises:\n    ...\nExamples:\n    # example coming soon\n\nRole: developer. Focus on logic and deps",
+      "verification": {
+        "ok": true,
+        "missing": []
+      }
+    },
+    "sample:Math.square": {
+      "component": "sample:Math.square",
+      "doc": "sample:Math.square \u2014 auto-generated documentation.\n\nArgs:\n    ...\nReturns:\n    ...\nRaises:\n    ...\nExamples:\n    # example coming soon\n\nRole: developer. Focus on logic and deps",
+      "verification": {
+        "ok": true,
+        "missing": []
+      }
+    }
+  }
+}
