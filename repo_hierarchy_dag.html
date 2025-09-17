@@ -1,0 +1,127 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 750px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "orange", "id": "Repo: sample_repo", "label": "Repo: sample_repo", "shape": "box"}, {"color": "lightgreen", "id": "File: math_utils.py", "label": "File: math_utils.py", "shape": "box"}, {"color": "lightyellow", "id": "function: addition", "label": "function: addition", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: subtract", "label": "function: subtract", "shape": "ellipse"}, {"color": "lightgreen", "id": "File: sachi.py", "label": "File: sachi.py", "shape": "box"}, {"color": "lightyellow", "id": "function: a1", "label": "function: a1", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: a2", "label": "function: a2", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: start_a", "label": "function: start_a", "shape": "ellipse"}, {"color": "lightgreen", "id": "File: sachi2.py", "label": "File: sachi2.py", "shape": "box"}, {"color": "lightyellow", "id": "function: b1", "label": "function: b1", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: b2", "label": "function: b2", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: start_b", "label": "function: start_b", "shape": "ellipse"}, {"color": "lightgreen", "id": "File: sample.js", "label": "File: sample.js", "shape": "box"}, {"color": "lightyellow", "id": "function: add", "label": "function: add", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: multiply", "label": "function: multiply", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: calculateSumAndProduct", "label": "function: calculateSumAndProduct", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: main", "label": "function: main", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: __global__", "label": "function: __global__", "shape": "ellipse"}, {"color": "lightgreen", "id": "File: sample.py", "label": "File: sample.py", "shape": "box"}, {"color": "lightyellow", "id": "function: generate_subsets", "label": "function: generate_subsets", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: subset_sum", "label": "function: subset_sum", "shape": "ellipse"}, {"color": "lightyellow", "id": "function: filter_even_sum_subsets", "label": "function: filter_even_sum_subsets", "shape": "ellipse"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Repo: sample_repo", "to": "File: math_utils.py"}, {"arrows": "to", "from": "File: math_utils.py", "to": "function: addition"}, {"arrows": "to", "from": "File: math_utils.py", "to": "function: subtract"}, {"arrows": "to", "from": "Repo: sample_repo", "to": "File: sachi.py"}, {"arrows": "to", "from": "File: sachi.py", "to": "function: a1"}, {"arrows": "to", "from": "File: sachi.py", "to": "function: a2"}, {"arrows": "to", "from": "File: sachi.py", "to": "function: start_a"}, {"arrows": "to", "from": "Repo: sample_repo", "to": "File: sachi2.py"}, {"arrows": "to", "from": "File: sachi2.py", "to": "function: b1"}, {"arrows": "to", "from": "File: sachi2.py", "to": "function: b2"}, {"arrows": "to", "from": "File: sachi2.py", "to": "function: start_b"}, {"arrows": "to", "from": "Repo: sample_repo", "to": "File: sample.js"}, {"arrows": "to", "from": "File: sample.js", "to": "function: add"}, {"arrows": "to", "from": "File: sample.js", "to": "function: multiply"}, {"arrows": "to", "from": "File: sample.js", "to": "function: calculateSumAndProduct"}, {"arrows": "to", "from": "File: sample.js", "to": "function: main"}, {"arrows": "to", "from": "File: sample.js", "to": "function: __global__"}, {"arrows": "to", "from": "Repo: sample_repo", "to": "File: sample.py"}, {"arrows": "to", "from": "File: sample.py", "to": "function: generate_subsets"}, {"arrows": "to", "from": "File: sample.py", "to": "function: subset_sum"}, {"arrows": "to", "from": "File: sample.py", "to": "function: filter_even_sum_subsets"}, {"arrows": "to", "color": "red", "from": "function: a1", "title": "calls", "to": "function: b1"}, {"arrows": "to", "color": "red", "from": "function: a2", "title": "calls", "to": "function: b2"}, {"arrows": "to", "color": "red", "from": "function: start_a", "title": "calls", "to": "function: a1"}, {"arrows": "to", "color": "red", "from": "function: start_a", "title": "calls", "to": "function: a2"}, {"arrows": "to", "color": "red", "from": "function: b1", "title": "calls", "to": "function: a2"}, {"arrows": "to", "color": "red", "from": "function: b2", "title": "calls", "to": "function: a1"}, {"arrows": "to", "color": "red", "from": "function: start_b", "title": "calls", "to": "function: b1"}, {"arrows": "to", "color": "red", "from": "function: start_b", "title": "calls", "to": "function: b2"}, {"arrows": "to", "color": "red", "from": "function: __global__", "title": "calls", "to": "function: add"}, {"arrows": "to", "color": "red", "from": "function: __global__", "title": "calls", "to": "function: multiply"}, {"arrows": "to", "color": "red", "from": "function: __global__", "title": "calls", "to": "function: calculateSumAndProduct"}, {"arrows": "to", "color": "red", "from": "function: __global__", "title": "calls", "to": "function: add"}, {"arrows": "to", "color": "red", "from": "function: __global__", "title": "calls", "to": "function: multiply"}, {"arrows": "to", "color": "red", "from": "function: __global__", "title": "calls", "to": "function: main"}, {"arrows": "to", "color": "red", "from": "function: __global__", "title": "calls", "to": "function: calculateSumAndProduct"}, {"arrows": "to", "color": "red", "from": "function: __global__", "title": "calls", "to": "function: main"}, {"arrows": "to", "color": "red", "from": "function: generate_subsets", "title": "calls", "to": "function: generate_subsets"}, {"arrows": "to", "color": "red", "from": "function: generate_subsets", "title": "calls", "to": "function: generate_subsets"}, {"arrows": "to", "color": "red", "from": "function: subset_sum", "title": "calls", "to": "function: subset_sum"}, {"arrows": "to", "color": "red", "from": "function: filter_even_sum_subsets", "title": "calls", "to": "function: subset_sum"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"nodes": {"shape": "dot"}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

@@ -1,10 +1,15 @@
 import os
 import ast
+import re
 from pyvis.network import Network
 import networkx as nx
 import matplotlib.pyplot as plt
 from collections import defaultdict
 from graphviz import Digraph
+
+# 🔹 folders to skip automatically
+IGNORE_DIRS = {".git", ".venv", "__pycache__", "tests", "docs", "migrations"}
+
 
 class Navigator:
     def __init__(self, repo_path: str):
@@ -14,36 +19,63 @@ class Navigator:
         self.graph = nx.DiGraph()
 
     def scan(self):
-        """Walk through repo and analyze Python files."""
-        for root, _, files in os.walk(self.repo_path):
+        target_path = os.path.join(self.repo_path, "src")
+        if not os.path.isdir(target_path):
+            target_path = self.repo_path  # fallback if no src folder
+
+        for root, dirs, files in os.walk(target_path):
+            dirs[:] = [d for d in dirs if d not in IGNORE_DIRS]
+
             for f in files:
-                if f.endswith(".py"):
+                if f.endswith(".py") or f.endswith(".js"):
                     filepath = os.path.join(root, f)
                     self._analyze_file(filepath)
 
-        # build graph
         self.graph.add_edges_from(self.edges)
 
     def _analyze_file(self, filepath: str):
-        """Parse one .py file into AST and extract defs + calls."""
-        with open(filepath, "r", encoding="utf-8") as f:
-            try:
-                tree = ast.parse(f.read(), filename=filepath)
-            except SyntaxError:
-                return  # skip broken files
+        if filepath.endswith(".py"):
+            with open(filepath, "r", encoding="utf-8") as f:
+                try:
+                    tree = ast.parse(f.read(), filename=filepath)
+                except SyntaxError:
+                    return  # skip broken files
 
-        visitor = _ComponentVisitor(filepath)
-        visitor.visit(tree)
+            visitor = _ComponentVisitor(filepath)
+            visitor.visit(tree)
 
-        # save components + edges
-        self.components.extend(visitor.components)
-        self.edges.extend(visitor.edges)
+            self.components.extend(visitor.components)
+            self.edges.extend(visitor.edges)
+
+        elif filepath.endswith(".js"):
+            with open(filepath, "r", encoding="utf-8") as f:
+                content = f.read()
+
+            func_defs = re.findall(r'function\s+([a-zA-Z0-9_]+)\s*\(', content)
+            for func_name in func_defs:
+                fqname = func_name
+                self.components.append({
+                    "type": "function",
+                    "fqname": fqname,
+                    "file": filepath
+                })
+
+            func_calls = re.findall(r'([a-zA-Z0-9_]+)\s*\(', content)
+            dummy_caller = "__global__"
+            self.components.append({
+                "type": "function",
+                "fqname": dummy_caller,
+                "file": filepath
+            })
+
+            for call in func_calls:
+                self.edges.append((dummy_caller, call))
 
     def report(self):
-        """Print repo structure + dependencies in readable form."""
         print("\n📂 Repository Structure:")
         for comp in self.components:
-            print(f" - {comp['type']} {comp['fqname']} (in {comp['file']})")
+            relfile = os.path.relpath(comp["file"], self.repo_path)
+            print(f" - {comp['type']} {comp['fqname']} (in {relfile})")
 
         print("\n🔗 Dependencies:")
         for u, v in self.edges:
@@ -56,12 +88,9 @@ class Navigator:
         except nx.NetworkXUnfeasible:
             print(" Graph has cycles, cannot topologically sort.")
 
-    # 🔹 Visualization methods belong here
     def visualize(self, output_file="graph.html"):
-        """Save an interactive graph visualization to HTML using PyVis."""
         net = Network(directed=True, notebook=False)
 
-    # add nodes
         for comp in self.components:
             net.add_node(
                 comp["fqname"],
@@ -70,21 +99,53 @@ class Navigator:
                 color="lightblue" if comp["type"] == "function" else "lightgreen"
             )
 
-    # add edges
         nodes = set(net.get_nodes())
         for u, v in self.edges:
             if u in nodes and v in nodes:
                 net.add_edge(u, v)
 
-    # FIX: use write_html instead of show
         net.write_html(output_file)
         print(f"📊 Graph saved to {output_file}. Open it in your browser.")
 
+    def visualize_hierarchy(self, output_file="hierarchy.html"):
+        net = Network(directed=True, notebook=False, height="750px", width="100%")
+        net.barnes_hut()
+
+        for comp in self.components:
+            relfile = os.path.relpath(comp["file"], self.repo_path)
+            folder = os.path.dirname(relfile) or "src"
+            file_node = relfile
+
+            net.add_node(folder, label=f"📂 {folder}", shape="box", color="orange")
+            net.add_node(file_node, label=f"📄 {file_node}", shape="box", color="lightblue")
+            net.add_edge(folder, file_node)
+
+            net.add_node(
+                comp["fqname"],
+                label=f"{comp['type']} {comp['fqname']}",
+                shape="ellipse",
+                color="lightgreen" if comp["type"] == "class" else "lightyellow"
+            )
+            net.add_edge(file_node, comp["fqname"])
+
+        for u, v in self.edges:
+            net.add_edge(u, v, color="red", arrows="to", physics=False)
+
+        net.set_options("""
+        var options = {
+          layout: { hierarchical: { enabled:true, direction: "UD", sortMethod: "hubsize" } },
+          interaction: { navigationButtons: true, keyboard: true }
+        }
+        """)
+        net.write_html(output_file)
+        print(f"📊 Hierarchy graph saved to {output_file}. Open it in your browser.")
 
     def visualize_png(self, output_file="graph.png"):
-        """Save a static PNG using NetworkX + Matplotlib."""
         plt.figure(figsize=(8, 6))
-        pos = nx.spring_layout(self.graph)
+        try:
+            pos = nx.spring_layout(self.graph)
+        except Exception:
+            pos = nx.kamada_kawai_layout(self.graph)
         nx.draw(
             self.graph, pos,
             with_labels=True,
@@ -97,15 +158,12 @@ class Navigator:
         print(f"🖼 Graph saved to {output_file}")
 
     def tree_view(self):
-        """Print a folder → file → defs → calls tree."""
         file_map = defaultdict(list)
         calls_map = defaultdict(list)
 
-        # group by file
         for comp in self.components:
             file_map[comp["file"]].append(comp)
 
-        # build call map
         for u, v in self.edges:
             calls_map[u].append(v)
 
@@ -118,29 +176,22 @@ class Navigator:
                 if comp['fqname'] in calls_map:
                     for callee in calls_map[comp['fqname']]:
                         print(f" │    │    └── calls → {callee}")
-                        
-                        
+
     def export_graphviz(self, output_file="repo_tree"):
-        """Export repository structure as a Graphviz tree (PDF/PNG)."""
         dot = Digraph(comment="Repository Structure", format="png")
         dot.attr(rankdir="TB", size="8")
 
-        # Add folder node
         dot.node(self.repo_path, shape="folder", color="black")
-
-        # Track seen files and components
         seen_files = {}
 
         for comp in self.components:
             relfile = os.path.relpath(comp["file"], self.repo_path)
 
-            # Add file node if not already added
             if relfile not in seen_files:
                 dot.node(relfile, shape="tab", color="blue")
                 dot.edge(self.repo_path, relfile)
                 seen_files[relfile] = True
 
-            # Add component (function/class)
             node_id = comp["fqname"]
             shape = "ellipse" if comp["type"] == "function" else "box"
             color = "lightblue" if comp["type"] == "function" else "lightgreen"
@@ -148,32 +199,25 @@ class Navigator:
             dot.node(node_id, label=f"{comp['type']} {comp['fqname']}", shape=shape, style="filled", color=color)
             dot.edge(relfile, node_id)
 
-        # Add dependencies (calls)
         for u, v in self.edges:
             dot.edge(u, v, color="red", style="dashed", label="calls")
 
-        # Save and render
         dot.render(output_file, cleanup=True)
         print(f"📊 Graphical tree saved as {output_file}.png")
-        
-        
+
     def visualize_tree(self, output_file="repo_tree.png"):
-        """Visualize repo structure with NetworkX (no Graphviz needed)."""
         G = nx.DiGraph()
 
-    # Add files + components
         for comp in self.components:
             relfile = os.path.relpath(comp["file"], self.repo_path)
             G.add_node(relfile, color="blue", shape="s")
-            G.add_node(comp["fqname"], color="green" if comp["type"]=="class" else "skyblue")
+            G.add_node(comp["fqname"], color="green" if comp["type"] == "class" else "skyblue")
             G.add_edge(relfile, comp["fqname"])
 
-    # Add dependencies
         for u, v in self.edges:
             G.add_edge(u, v)
 
-    # Draw
-        pos = nx.spring_layout(G, seed=42)   # layout positions
+        pos = nx.kamada_kawai_layout(G, scale=2.0)
         colors = [G.nodes[n].get("color", "lightgrey") for n in G.nodes]
 
         plt.figure(figsize=(10, 8))
@@ -181,15 +225,14 @@ class Navigator:
         plt.savefig(output_file)
         plt.close()
         print(f"📊 Repo graph saved to {output_file}")
-        
-        
+
+
 class _ComponentVisitor(ast.NodeVisitor):
-    """AST Visitor to collect functions, classes, and calls."""
     def __init__(self, filepath):
         self.filepath = filepath
         self.components = []
         self.edges = []
-        self.scope = []  # track nesting (Class → Method)
+        self.scope = []
 
     def visit_FunctionDef(self, node):
         fqname = ".".join(self.scope + [node.name])
@@ -214,7 +257,6 @@ class _ComponentVisitor(ast.NodeVisitor):
         self.scope.pop()
 
     def visit_Call(self, node):
-        """Record function call edges (simplified)."""
         if isinstance(node.func, ast.Name):
             callee = node.func.id
             if self.scope:
